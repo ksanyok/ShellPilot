@@ -29,6 +29,7 @@ class ShellPilot_Ajax {
         add_action( 'wp_ajax_shellpilot_download_key', array( $this, 'handle_download_key' ) );
         add_action( 'wp_ajax_shellpilot_install_key', array( $this, 'handle_install_key' ) );
         add_action( 'wp_ajax_shellpilot_get_keys', array( $this, 'handle_get_keys' ) );
+        add_action( 'wp_ajax_shellpilot_get_key_detail', array( $this, 'handle_get_key_detail' ) );
 
         // Connections
         add_action( 'wp_ajax_shellpilot_save_connection', array( $this, 'handle_save_connection' ) );
@@ -241,6 +242,51 @@ class ShellPilot_Ajax {
             wp_send_json_error( 'Access denied.' );
         }
         wp_send_json_success( array_values( ShellPilot_Keys::get_all_keys() ) );
+    }
+
+    public function handle_get_key_detail() {
+        check_ajax_referer( 'shellpilot_keys', 'nonce' );
+        if ( ! ShellPilot::can_access() ) {
+            wp_send_json_error( 'Access denied.' );
+        }
+
+        $key_id = isset( $_POST['key_id'] ) ? sanitize_text_field( wp_unslash( $_POST['key_id'] ) ) : '';
+        if ( empty( $key_id ) ) {
+            wp_send_json_error( 'Key ID is required.' );
+        }
+
+        $key = ShellPilot_Keys::get_key( $key_id );
+        if ( ! $key ) {
+            wp_send_json_error( 'Key not found.' );
+        }
+
+        $private_content = ShellPilot_Keys::get_private_key_content( $key_id );
+        $private_path    = ShellPilot::get_keys_directory() . sanitize_file_name( $key_id ) . '_private.pem';
+
+        // Build SSH command based on connections using this key
+        $connections = get_option( 'shellpilot_connections', array() );
+        $ssh_commands = array();
+        foreach ( $connections as $conn ) {
+            if ( isset( $conn['auth_type'], $conn['key_id'] ) && 'key' === $conn['auth_type'] && $conn['key_id'] === $key_id ) {
+                $port_flag = ( isset( $conn['port'] ) && 22 !== (int) $conn['port'] ) ? ' -p ' . intval( $conn['port'] ) : '';
+                $ssh_commands[] = array(
+                    'name'    => $conn['name'],
+                    'command' => 'ssh -i ' . $private_path . $port_flag . ' ' . $conn['username'] . '@' . $conn['host'],
+                );
+            }
+        }
+
+        // System info for generic command
+        $info = ShellPilot_Terminal::get_system_info();
+
+        wp_send_json_success( array(
+            'private_key'   => is_wp_error( $private_content ) ? '' : $private_content,
+            'private_path'  => $private_path,
+            'ssh_commands'  => $ssh_commands,
+            'ssh_generic'   => 'ssh -i ' . $private_path . ' ' . $info['user'] . '@' . $info['hostname'],
+            'server_user'   => $info['user'],
+            'server_host'   => $info['hostname'],
+        ) );
     }
 
     /* ------------------------------------------------------------------

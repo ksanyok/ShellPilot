@@ -122,6 +122,21 @@ if ( ! defined( 'ABSPATH' ) ) {
                     </div>
                 </div>
 
+                <!-- Private Key -->
+                <div class="sp-key-detail-section">
+                    <div class="sp-key-detail-label">
+                        Приватный ключ
+                        <span class="sp-badge" style="font-size:10px;padding:2px 8px;color:var(--sp-red);border-color:rgba(248,81,73,0.25);background:var(--sp-red-glow);">private</span>
+                    </div>
+                    <div class="sp-copyable-field" id="sp-key-detail-privkey-wrap">
+                        <textarea class="sp-copyable-textarea sp-copyable-textarea--lg" id="sp-key-detail-privkey" readonly placeholder="Загрузка..."></textarea>
+                        <button type="button" class="sp-copy-trigger" data-target="sp-key-detail-privkey">
+                            <span class="dashicons dashicons-clipboard" style="font-size:12px;width:12px;height:12px;"></span>
+                            Копировать
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Fingerprint -->
                 <div class="sp-key-detail-section">
                     <div class="sp-key-detail-label">Отпечаток (Fingerprint)</div>
@@ -132,6 +147,19 @@ if ( ! defined( 'ABSPATH' ) ) {
                             Копировать
                         </button>
                     </div>
+                </div>
+
+                <!-- SSH Command -->
+                <div class="sp-key-detail-section">
+                    <div class="sp-key-detail-label">SSH-команда подключения</div>
+                    <div class="sp-copyable-field">
+                        <textarea class="sp-copyable-textarea sp-copyable-textarea--sm" id="sp-key-detail-ssh-cmd" readonly placeholder="Загрузка..."></textarea>
+                        <button type="button" class="sp-copy-trigger" data-target="sp-key-detail-ssh-cmd">
+                            <span class="dashicons dashicons-clipboard" style="font-size:12px;width:12px;height:12px;"></span>
+                            Копировать
+                        </button>
+                    </div>
+                    <div id="sp-key-detail-ssh-connections" style="margin-top:10px;"></div>
                 </div>
 
                 <!-- Actions grid -->

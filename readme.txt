@@ -4,7 +4,7 @@ Tags: ssh, terminal, shell, server, keys
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,6 +52,12 @@ ShellPilot предоставляет полноценный SSH-доступ к
 * Полное логирование всех действий
 
 == Changelog ==
+
+= 1.1.0 — 2026-03-07 =
+* Приватный ключ теперь можно копировать прямо из модалки (не только скачивать)
+* Готовая SSH-команда подключения с путём к ключу (ssh -i /path user@host)
+* Автоматические SSH-команды для подключений, использующих данный ключ
+* Новый AJAX-эндпоинт shellpilot_get_key_detail
 
 = 1.0.0 — 2026-03-07 =
 * Первый релиз

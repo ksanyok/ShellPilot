@@ -3,7 +3,7 @@
  * Plugin Name: ShellPilot
  * Plugin URI: https://buyreadysite.com/shellpilot
  * Description: SSH-доступ и управление сервером прямо из админки WordPress. Терминал, генерация SSH-ключей и управление подключениями.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: BuyReadySite.com
  * Author URI: https://buyreadysite.com
  * License: GPLv2 or later
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'SHELLPILOT_VERSION', '1.0.0' );
+define( 'SHELLPILOT_VERSION', '1.1.0' );
 define( 'SHELLPILOT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SHELLPILOT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'SHELLPILOT_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );

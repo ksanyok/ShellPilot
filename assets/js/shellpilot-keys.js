@@ -142,6 +142,9 @@
             $('#sp-key-detail-title').text(key.name);
             $('#sp-key-detail-pubkey').val(key.public_key);
             $('#sp-key-detail-fingerprint').val(key.fingerprint);
+            $('#sp-key-detail-privkey').val('Загрузка...');
+            $('#sp-key-detail-ssh-cmd').val('Загрузка...');
+            $('#sp-key-detail-ssh-connections').empty();
 
             // Info chips
             $('#sp-key-detail-info').html(
@@ -151,6 +154,41 @@
             );
 
             $('#sp-key-detail-modal').addClass('active');
+
+            // Fetch private key and SSH command
+            this.loadKeyDetail(key.id);
+        },
+
+        async loadKeyDetail(keyId) {
+            try {
+                const response = await $.post(shellpilotKeys.ajaxUrl, {
+                    action: 'shellpilot_get_key_detail',
+                    nonce: shellpilotKeys.nonce,
+                    key_id: keyId,
+                });
+                if (response.success && response.data) {
+                    const d = response.data;
+                    $('#sp-key-detail-privkey').val(d.private_key || 'Файл приватного ключа не найден');
+                    $('#sp-key-detail-ssh-cmd').val(d.ssh_generic || '');
+
+                    // Show connections using this key
+                    if (d.ssh_commands && d.ssh_commands.length > 0) {
+                        let html = '<div class="sp-form-hint" style="margin-top:6px;"><strong>Подключения с этим ключом:</strong></div>';
+                        d.ssh_commands.forEach((c, i) => {
+                            const fieldId = 'sp-conn-ssh-cmd-' + i;
+                            html += '<div class="sp-copyable-field" style="margin-top:6px;">' +
+                                '<textarea class="sp-copyable-textarea sp-copyable-textarea--sm" id="' + fieldId + '" readonly>' + this.esc(c.command) + '</textarea>' +
+                                '<button type="button" class="sp-copy-trigger" data-target="' + fieldId + '">' +
+                                '<span class="dashicons dashicons-clipboard" style="font-size:12px;width:12px;height:12px;"></span> ' + this.esc(c.name) +
+                                '</button></div>';
+                        });
+                        $('#sp-key-detail-ssh-connections').html(html);
+                    }
+                }
+            } catch (e) {
+                $('#sp-key-detail-privkey').val('Ошибка загрузки');
+                $('#sp-key-detail-ssh-cmd').val('Ошибка загрузки');
+            }
         },
 
         closeDetailModal() {
